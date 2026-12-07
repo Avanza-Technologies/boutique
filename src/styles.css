@@ -419,6 +419,29 @@ a {
   display: block;
   object-fit: cover;
   object-position: center top;
+  transition: opacity 0.4s ease, transform 0.65s ease;
+}
+
+.catalogue-photo.is-loading {
+  opacity: 0;
+}
+
+.catalogue-photo.is-loaded {
+  opacity: 1;
+}
+
+.product-image:has(.is-loading),
+.design-thumb:has(.is-loading),
+.occasion-thumb:has(.is-loading) {
+  background: linear-gradient(110deg, #e5e0cc 8%, #efeadd 18%, #e5e0cc 33%);
+  background-size: 200% 100%;
+  animation: shimmerLoad 1.5s linear infinite;
+}
+
+@keyframes shimmerLoad {
+  to {
+    background-position-x: -200%;
+  }
 }
 
 .department-card {

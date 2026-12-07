@@ -31,14 +31,106 @@ import {
 
 const OCCASION_NAMES = OCCASIONS.map(o => o.name);
 
+const CRITICAL_ASSETS = [
+  '/images/jb-logo.png',
+  '/images/kerala-hero.png',
+  '/images/kerala-catalogue.png',
+  '/images/looks/contemporary-01.jpg',
+  '/images/looks/contemporary-05.jpg',
+  '/images/looks/occasion-01.jpg',
+  '/images/looks/occasion-07.jpg',
+];
+
+function useInitialPreloader() {
+  useEffect(() => {
+    const loader = document.getElementById('jb-preloader');
+    const bar = document.getElementById('jb-preloader-bar');
+    if (!loader) {
+      document.documentElement.classList.remove('jb-loading');
+      return;
+    }
+
+    let cancelled = false;
+    let finished = false;
+    const start = performance.now();
+    const minDisplayMs = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 480;
+
+    const finish = () => {
+      if (cancelled || finished) return;
+      finished = true;
+      if (bar) bar.style.width = '100%';
+      const elapsed = performance.now() - start;
+      const waitMs = Math.max(0, minDisplayMs - elapsed);
+
+      window.setTimeout(() => {
+        if (cancelled) return;
+        document.documentElement.classList.remove('jb-loading');
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute('content', '#faf7f2');
+        loader.classList.add('is-done');
+        window.setTimeout(() => {
+          loader.remove();
+        }, 580);
+      }, waitMs);
+    };
+
+    let loadedCount = 0;
+    const total = CRITICAL_ASSETS.length;
+    const onAssetDone = () => {
+      loadedCount += 1;
+      if (bar) {
+        const pct = Math.min(96, Math.round(18 + (loadedCount / total) * 78));
+        bar.style.width = `${pct}%`;
+      }
+      if (loadedCount >= total) finish();
+    };
+
+    CRITICAL_ASSETS.forEach(src => {
+      let settled = false;
+      const resolveOnce = () => {
+        if (settled) return;
+        settled = true;
+        onAssetDone();
+      };
+      const img = new Image();
+      img.onload = resolveOnce;
+      img.onerror = resolveOnce;
+      img.src = src;
+      if (img.complete) resolveOnce();
+    });
+
+    const safetyTimer = window.setTimeout(finish, 3600);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(safetyTimer);
+    };
+  }, []);
+}
+
 function CatalogueImage({ product, className = '', priority = false }) {
+  const imgRef = useRef(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!product.image) return;
+    if (imgRef.current?.complete) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [product.image]);
+
   if (product.image) {
     return (
       <img
+        ref={imgRef}
         src={product.image}
         alt={`${product.name} — ${product.design || product.note || 'JB boutique look'}`}
-        className={`catalogue-photo ${className}`}
+        className={`catalogue-photo ${loaded ? 'is-loaded' : 'is-loading'} ${className}`}
         loading={priority ? 'eager' : 'lazy'}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
       />
     );
   }
@@ -185,6 +277,7 @@ function Dropdown({ label, value, options, onChange, open, onToggle, className =
 }
 
 function App() {
+  useInitialPreloader();
   const [dropdown, setDropdown] = useState(null);
   const [category, setCategory] = useState('All pieces');
   const [design, setDesign] = useState('All designs');

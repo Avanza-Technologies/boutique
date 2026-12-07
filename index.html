@@ -1,2 +1,131 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#faf7f2"/><meta name="description" content="JB — Multiple designs for every occasion: traditional Kerala weaves, contemporary linen, evening gowns, party wear, workwear and resort styles for women, men and kids."/><title>JB — Multiple designs. Every occasion.</title><link rel="preconnect" href="https://images.unsplash.com"/></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#183c30" />
+    <meta
+      name="description"
+      content="JB — Multiple designs for every occasion: traditional Kerala weaves, contemporary linen, evening gowns, party wear, workwear and resort styles for women, men and kids."
+    />
+    <title>JB — Multiple designs. Every occasion.</title>
+    <link rel="preload" as="image" href="/images/kerala-hero.png" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/jb-logo.png" />
+    <style>
+      html.jb-loading,
+      html.jb-loading body {
+        overflow: hidden;
+        background: #183c30;
+      }
+      .jb-preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        background: radial-gradient(circle at 50% 42%, #214e3f 0%, #183c30 58%, #102a21 100%);
+        color: #f4ead6;
+        font-family: Georgia, serif;
+        transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0.55s;
+      }
+      .jb-preloader.is-done {
+        opacity: 0;
+        transform: translateY(-10px);
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .jb-preloader-crest {
+        position: relative;
+        width: 92px;
+        height: 92px;
+        display: grid;
+        place-items: center;
+      }
+      .jb-preloader-ring {
+        position: absolute;
+        inset: 0;
+        animation: jbSpin 2.2s linear infinite;
+      }
+      .jb-preloader-monogram {
+        font-size: 28px;
+        letter-spacing: 3px;
+        color: #d6ba84;
+        font-weight: 400;
+        animation: jbPulse 1.8s ease-in-out infinite;
+      }
+      .jb-preloader-label {
+        font-family: -apple-system, BlinkMacSystemFont, 'DM Sans', sans-serif;
+        font-size: 9px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #dfd2b5;
+      }
+      .jb-preloader-track {
+        width: 156px;
+        height: 1.5px;
+        background: rgba(214, 186, 132, 0.22);
+        overflow: hidden;
+        position: relative;
+      }
+      .jb-preloader-bar {
+        height: 100%;
+        width: 14%;
+        background: linear-gradient(90deg, #b89b6a, #edd8aa);
+        transition: width 0.28s ease-out;
+      }
+      @keyframes jbSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes jbPulse {
+        0%,
+        100% {
+          opacity: 0.78;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .jb-preloader,
+        .jb-preloader-ring,
+        .jb-preloader-monogram,
+        .jb-preloader-bar {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+    <script>
+      document.documentElement.classList.add('jb-loading');
+    </script>
+  </head>
+  <body>
+    <div id="jb-preloader" class="jb-preloader" role="status" aria-live="polite" aria-label="Loading JB Boutique">
+      <div class="jb-preloader-crest" aria-hidden="true">
+        <svg class="jb-preloader-ring" viewBox="0 0 92 92" fill="none">
+          <circle cx="46" cy="46" r="43" stroke="rgba(214,186,132,0.2)" stroke-width="1" />
+          <path
+            d="M46 3 A43 43 0 0 1 89 46"
+            stroke="#d6ba84"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="jb-preloader-monogram">JB</span>
+      </div>
+      <span class="jb-preloader-label">Curating your lookbook</span>
+      <div class="jb-preloader-track" aria-hidden="true">
+        <div id="jb-preloader-bar" class="jb-preloader-bar"></div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
